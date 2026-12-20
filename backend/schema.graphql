@@ -1,0 +1,87 @@
+type Event {
+  id: ID!
+  name: String!
+  date: String!
+  tableCount: Int!
+  tableCapacity: Int!
+  createdAt: AWSDateTime!
+}
+
+type Guest {
+  id: ID!
+  eventId: ID!
+  name: String!
+  groupName: String!
+  avoidGuestIds: [ID!]!
+  rsvpStatus: String!
+  inviteToken: String
+}
+
+type GuestPortal {
+  eventName: String!
+  eventDate: String!
+  guestName: String!
+  rsvpStatus: String!
+  tableNumber: Int
+  seatingPublished: Boolean!
+}
+
+type SeatingTable {
+  number: Int!
+  guests: [Guest!]!
+}
+
+type SeatingPlan {
+  id: ID!
+  eventId: ID!
+  status: String!
+  createdAt: AWSDateTime!
+  tables: [SeatingTable!]!
+  conflicts: [String!]!
+}
+
+input CreateEventInput {
+  name: String!
+  date: String!
+  tableCount: Int!
+  tableCapacity: Int!
+}
+
+input GuestInput {
+  eventId: ID!
+  name: String!
+  groupName: String
+  avoidGuestIds: [ID!]
+}
+
+input UpdateGuestInput {
+  eventId: ID!
+  id: ID!
+  groupName: String
+  avoidGuestIds: [ID!]
+  rsvpStatus: String
+}
+
+type Query {
+  getEvent(id: ID!, hostToken: String!): Event
+  getGuests(eventId: ID!, hostToken: String!): [Guest!]!
+  getPlan(eventId: ID!, hostToken: String!): SeatingPlan
+  getGuestPortal(token: String!): GuestPortal!
+}
+
+type Mutation {
+  createEvent(input: CreateEventInput!, hostToken: String!): Event!
+  addGuest(input: GuestInput!, hostToken: String!): Guest!
+  rotateGuestInvite(eventId: ID!, guestId: ID!, hostToken: String!): Guest!
+  updateGuest(input: UpdateGuestInput!, hostToken: String!): Guest!
+  removeGuest(eventId: ID!, id: ID!, hostToken: String!): Guest!
+  moveGuests(eventId: ID!, guestIds: [ID!]!, tableNumber: Int!, hostToken: String!): SeatingPlan!
+  generatePlan(eventId: ID!, hostToken: String!): SeatingPlan!
+  publishPlan(eventId: ID!, hostToken: String!): SeatingPlan!
+  submitGuestRsvp(token: String!, status: String!): GuestPortal!
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+}
